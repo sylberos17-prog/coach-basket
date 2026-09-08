@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coach Basket">
+<title>Coach Basket — Générateur d'entraînements</title>
+<style>
+  :root {
+    --encre: #14213D;
+    --ballon: #FC7A1E;
+    --parquet: #F2E3C6;
+    --craie: #FBF9F4;
+    --filet: #3E6259;
+    --ligne: rgba(20,33,61,.14);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    background: var(--craie);
+    color: var(--encre);
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+  }
+  h1,h2,h3,.disp {
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* ---------- entête ---------- */
+  header {
+    background: var(--encre);
+    color: var(--craie);
+    padding: calc(18px + env(safe-area-inset-top)) 20px 20px;
+    border-bottom: 5px solid var(--ballon);
+  }
+  header .sur { font-size:13px; opacity:.75; margin-bottom:2px; }
+  header h1 { font-size:26px; font-weight:800; }
+  header h1 em { font-style:normal; color:var(--ballon); }
+
+  /* ---------- navigation ---------- */
+  nav {
+    position: fixed; bottom:0; left:0; right:0; z-index:50;
+    display:flex;
+    background: var(--encre);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button {
+    flex:1; padding:14px 4px 12px;
+    background:none; border:none;
+    color: rgba(251,249,244,.55);
+    font-size:12px; font-weight:600;
+    font-family:inherit;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    cursor:pointer;
+  }
+  nav button svg { width:24px; height:24px; }
+  nav button.actif { color: var(--ballon); }
+
+  main { padding: 20px 16px 30px; max-width:560px; margin:0 auto; }
+  .ecran { display:none; }
+  .ecran.actif { display:block; }
+
+  /* ---------- réglages ---------- */
+  .champ { margin-bottom:22px; }
+  .champ > label { display:block; font-weight:700; font-size:15px; margin-bottom:9px; }
+  .champ .note { font-size:13px; color:rgba(20,33,61,.6); margin-top:7px; line-height:1.45; }
+  .pilules { display:flex; flex-wrap:wrap; gap:8px; }
+  .pilules button {
+    padding:10px 16px; border-radius:999px;
+    border:1.5px solid var(--ligne);
+    background:#fff; color:var(--encre);
+    font-size:15px; font-weight:600; font-family:inherit;
+    cursor:pointer;
+  }
+  .pilules button.sel {
+    background: var(--encre); color:var(--craie); border-color:var(--encre);
+  }
+  .btn-principal {
+    width:100%; padding:16px;
+    background: var(--ballon); color:#fff;
+    border:none; border-radius:14px;
+    font-size:17px; font-weight:800; font-family:inherit;
+    cursor:pointer;
+    box-shadow: 0 3px 0 #d95f08;
+  }
+  .btn-principal:active { transform: translateY(2px); box-shadow:none; }
+  .btn-second {
+    width:100%; padding:13px; margin-top:10px;
+    background:none; color:var(--encre);
+    border:1.5px solid var(--ligne); border-radius:14px;
+    font-size:15px; font-weight:700; font-family:inherit; cursor:pointer;
+  }
+
+  /* ---------- semaine ---------- */
+  .jour-carte {
+    background:#fff; border:1px solid var(--ligne);
+    border-left:5px solid var(--ballon);
+    border-radius:12px; padding:16px; margin-bottom:12px;
+    cursor:pointer;
+  }
+  .jour-carte .quand { font-size:13px; font-weight:700; color:var(--ballon); margin-bottom:3px; }
+  .jour-carte h3 { font-size:18px; margin-bottom:5px; }
+  .jour-carte .themes { font-size:13.5px; color:rgba(20,33,61,.65); line-height:1.5; }
+
+  /* ---------- séance ---------- */
+  .seance-tete { margin-bottom:18px; }
+  .seance-tete .quand { font-size:14px; font-weight:700; color:var(--ballon); }
+  .seance-tete h2 { font-size:24px; margin:3px 0 5px; }
+  .seance-tete .meta { font-size:14px; color:rgba(20,33,61,.6); }
+  .bloc {
+    background:#fff; border:1px solid var(--ligne);
+    border-radius:12px; margin-bottom:12px; overflow:hidden;
+  }
+  .bloc-tete {
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    padding:13px 15px;
+    background: var(--parquet);
+  }
+  .bloc-tete h3 { font-size:16px; }
+  .bloc-tete .duree { font-size:13.5px; font-weight:800; white-space:nowrap; }
+  .exo { padding:13px 15px; border-top:1px solid var(--ligne); }
+  .exo h4 { font-size:15px; margin-bottom:4px; display:flex; justify-content:space-between; gap:8px; }
+  .exo h4 span { font-weight:600; color:var(--ballon); font-size:13.5px; white-space:nowrap; }
+  .exo p { font-size:14px; line-height:1.5; color:rgba(20,33,61,.78); }
+  .exo .adapt { margin-top:6px; font-size:13px; color:var(--filet); line-height:1.45; }
+  .exo .adapt b { font-weight:700; }
+  .vide {
+    text-align:center; padding:50px 20px; color:rgba(20,33,61,.55);
+    font-size:15px; line-height:1.6;
+  }
+  .vide .ball { font-size:44px; margin-bottom:12px; }
+  .avert {
+    background:#fff; border:1px solid var(--ligne); border-radius:12px;
+    padding:13px 15px; margin-bottom:14px;
+    font-size:13.5px; line-height:1.5; color:rgba(20,33,61,.75);
+  }
+  .avert b { color:var(--encre); }
+  .install {
+    margin-top:26px; padding:15px; border-radius:12px;
+    background: var(--parquet); font-size:13.5px; line-height:1.55;
+  }
+  .install b { display:block; margin-bottom:4px; font-size:14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sur" id="entete-sous">Générateur d'entraînements</div>
+  <h1>Coach <em>Basket</em></h1>
+</header>
+
+<main>
+
+  <!-- ================= SEMAINE ================= -->
+  <section class="ecran actif" id="ecran-semaine">
+    <div id="contenu-semaine"></div>
+  </section>
+
+  <!-- ================= SÉANCE ================= -->
+  <section class="ecran" id="ecran-seance">
+    <div id="contenu-seance"></div>
+  </section>
+
+  <!-- ================= RÉGLAGES ================= -->
+  <section class="ecran" id="ecran-reglages">
+
+    <div class="champ">
+      <label>Catégorie</label>
+      <div class="pilules" id="pil-cat"></div>
+      <div class="note" id="note-cat"></div>
+    </div>
+
+    <div class="champ">
+      <label>Séances par semaine</label>
+      <div class="pilules" id="pil-nb"></div>
+    </div>
+
+    <div class="champ">
+      <label>Durée d'une séance</label>
+      <div class="pilules" id="pil-duree"></div>
+    </div>
+
+    <div class="champ">
+      <label>Effectif approximatif</label>
+      <div class="pilules" id="pil-effectif"></div>
+    </div>
+
+    <button class="btn-principal" onclick="genererSemaine()">Générer la semaine d'entraînement</button>
+    <button class="btn-second" onclick="genererSemaine(true)">Régénérer avec d'autres exercices</button>
+
+    <div class="install">
+      <b>Installer sur ton iPhone</b>
+      Ouvre cette page dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil ». L'app s'ouvrira en plein écran avec sa propre icône.
+    </div>
+  </section>
+
+</main>
+
+<nav>
+  <button id="nav-semaine" class="actif" onclick="montrer('semaine')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+    Semaine
+  </button>
+  <button id="nav-seance" onclick="montrer('seance')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.5 8.5c5 3 12 3 17 0M3.5 15.5c5-3 12-3 17 0M12 3v18"/></svg>
+    Séance
+  </button>
+  <button id="nav-reglages" onclick="montrer('reglages')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5h.1a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+    Réglages
+  </button>
+</nav>
+
+<script>
+/* =====================================================================
+   DONNÉES : catégories, intensités, banque d'exercices
+   ===================================================================== */
+
+const CATEGORIES = ["U9","U11","U13","U15","U18","Seniors"];
+
+const PROFILS_AGE = {
+  U9:  { plio:"ludique", note:"Avant 10 ans : pas de pliométrie structurée. On travaille le saut sous forme de jeux (marelle, sauts de rivière). Séances courtes, tout en jeu.", coursMax:8 },
+  U11: { plio:"ludique", note:"Pliométrie uniquement ludique (cordes à sauter, parcours). Priorité à la motricité et à la coordination.", coursMax:10 },
+  U13: { plio:"faible", note:"Introduction de pliométrie à faible impact (sauts bipodaux, faible hauteur). Volume de course modéré, croissance en cours.", coursMax:15 },
+  U15: { plio:"moderee", note:"Pliométrie modérée possible : haies basses, bonds horizontaux, réception maîtrisée avant tout. Attention aux pics de croissance (Osgood-Schlatter fréquent chez les filles de cet âge) — réduire les sauts si douleurs aux genoux.", coursMax:20 },
+  U18: { plio:"complete", note:"Pliométrie complète possible si les fondations sont acquises (gainage, réceptions propres).", coursMax:25 },
+  Seniors: { plio:"complete", note:"Travail complet selon le niveau physique du groupe.", coursMax:30 }
+};
+
+/* Chaque exercice : nom, description, durée en minutes, niveau plio requis
+   éventuel, et adaptations par âge */
+const BANQUE = {
+
+  echauffement: [
+    { n:"Toro échauffement", d:"Cercles de 5-6 joueuses, 2 au milieu. Passes rapides à une touche, les défenseures cherchent l'interception. Active les mains et la lecture sans forcer.", t:10 },
+    { n:"Gammes + ballon", d:"Montées de genoux, talons-fesses, pas chassés, accélérations progressives sur la largeur du terrain, chacune avec son ballon en dribble.", t:10 },
+    { n:"Dribble follow-the-leader", d:"Par deux, une meneuse impose ses changements de rythme et de main, l'autre reproduit. On échange toutes les 45 secondes.", t:10 },
+    { n:"Passe et suit en mouvement", d:"3 colonnes, passe et on suit son ballon. On enchaîne passes directes, à terre, puis passes après un dribble. Rythme croissant.", t:10 }
+  ],
+
+  pliometrie: [
+    { n:"Parcours sauts ludique", plio:"ludique", t:12,
+      d:"Cerceaux, rivière à franchir, lattes au sol : sauts pieds joints, cloche-pied, réceptions équilibrées. Sous forme de relais par équipes.",
+      a:"Aucune hauteur, aucune charge. Le jeu prime : on compte les points par équipe." },
+    { n:"Corde à sauter", plio:"ludique", t:8,
+      d:"Blocs de 30 secondes de saut / 30 secondes de repos. Variantes : pieds joints, alterné, un pied. 6 à 8 blocs.",
+      a:"Excellent pour la coordination et les chevilles à tout âge." },
+    { n:"Sauts bipodaux lattes basses", plio:"faible", t:10,
+      d:"Séries de 6 sauts pieds joints par-dessus des lattes ou mini-haies (10-15 cm). Consigne clé : réception silencieuse, genoux alignés. 4 séries, repos complet entre les séries.",
+      a:"U13 : rester à 3 séries. La qualité de réception passe avant la hauteur." },
+    { n:"Bonds horizontaux", plio:"moderee", t:10,
+      d:"3 bonds enchaînés pieds joints vers l'avant, stabilisation 2 secondes sur la dernière réception. 5 passages. Puis version cloche-pied sur distance courte.",
+      a:"U15 : surveiller l'alignement des genoux à la réception (valgus fréquent chez les joueuses) — c'est LE point technique de prévention des blessures." },
+    { n:"Haies basses + sprint", plio:"moderee", t:12,
+      d:"4 haies basses (20-30 cm), sauts pieds joints enchaînés puis sprint 10 m. 6 passages, retour en marchant.",
+      a:"U15 : haies à 20 cm max. Arrêter la série si les réceptions se dégradent." },
+    { n:"Drop jumps + rebond", plio:"complete", t:12,
+      d:"Descente d'un banc (30-40 cm), réception puis saut vertical immédiat en touchant la planche ou le filet. 4 séries de 5. Repos 90 secondes.",
+      a:"Réservé aux joueuses sans douleur de croissance, techniques de réception acquises." },
+    { n:"Sauts d'appel spécifiques basket", plio:"moderee", t:10,
+      d:"Enchaînement course - appel deux pieds - saut vers le cercle (simuler la prise de rebond), puis appel un pied (simuler le double-pas). 8 répétitions de chaque.",
+      a:"Fait le lien direct entre la pliométrie et le jeu : rebond, contre, lay-up." }
+  ],
+
+  course: [
+    { n:"Fartlek sur terrain", t:12,
+      d:"En continu autour du terrain : 1 minute allure facile / 30 secondes allure soutenue. L'intensité se règle à la voix. Durée totale selon l'âge.",
+      a:"U15 : 10-12 minutes suffisent. On construit l'aérobie progressivement sur la saison." },
+    { n:"Navettes progressives", t:10,
+      d:"Ligne de fond → ligne des lancers francs → retour → milieu → retour → ligne des lancers opposée → retour → fond opposé → retour. 4 à 6 répétitions, récupération 45 secondes.",
+      a:"Chronométrer une fois par mois pour montrer la progression aux filles — très motivant." },
+    { n:"Intermittent 15/15", t:10,
+      d:"15 secondes de course à intensité élevée / 15 secondes de marche. 2 blocs de 5 minutes, 2 minutes entre les blocs.",
+      a:"U13-U15 : commencer par un seul bloc les premières semaines." },
+    { n:"Relais navettes par équipes", t:10,
+      d:"2 ou 3 équipes, relais en navette avec ballon (dribble aller, passe au retour). La dimension collective fait oublier l'effort.",
+      a:"Format à privilégier chez les plus jeunes : même charge de course, zéro lassitude." },
+    { n:"Défense en glissade + replis", t:8,
+      d:"Glissades défensives en zigzag sur demi-terrain puis sprint de repli. 6 passages. Travaille la résistance spécifique basket.",
+      a:"Insister sur la posture : fesses basses, dos droit, on ne croise jamais les pieds." }
+  ],
+
+  respiration: [
+    { n:"Respiration en cohérence", t:5,
+      d:"Assises ou allongées : inspiration 5 secondes par le nez, expiration 5 secondes par la bouche. 3 à 5 minutes. Idéal en fin de séance ou avant les lancers francs.",
+      a:"Expliquer le pourquoi : redescendre le rythme cardiaque pour mieux tirer sous pression." },
+    { n:"Routine lancer franc + souffle", t:8,
+      d:"Sur la ligne : une grande expiration avant chaque tir, routine identique à chaque fois (dribbles, regard cercle, souffle, tir). 2 lancers puis on tourne.",
+      a:"C'est ici que la respiration devient une arme de match. À répéter chaque semaine." },
+    { n:"Respiration après effort", t:5,
+      d:"Juste après un exercice intense : mains sur la tête, inspirations nasales profondes, on chronomètre le temps pour revenir sous 120 bpm (prise de pouls 15 secondes × 4).",
+      a:"Apprend aux joueuses à gérer leur récupération pendant les temps morts." },
+    { n:"Gainage + respiration contrôlée", t:8,
+      d:"Planche, planche latérale : 3 × 30 secondes de chaque en expirant lentement, sans bloquer le souffle.",
+      a:"Le gainage respiré protège le dos et prépare la pliométrie." }
+  ],
+
+  tir: [
+    { n:"Gamme de tir près du cercle", t:12,
+      d:"Forme du tir à une main à 1 mètre du cercle : coude sous le ballon, extension complète, poignet cassé, le ballon roule sur les doigts. 20 tirs de chaque côté, puis on recule d'un pas.",
+      a:"La base absolue. Chez les U15, corriger surtout le coude qui s'écarte et le tir à deux mains." },
+    { n:"Tir en sortie de dribble", t:12,
+      d:"Dribble, arrêt simultané ou alternatif, tir. 5 positions autour de la raquette, 8 tirs par position. On compte les réussites.",
+      a:"Insister sur l'équilibre à l'arrêt : les pieds orientés vers le cercle avant de monter le ballon." },
+    { n:"Catch and shoot", t:10,
+      d:"Par deux : une passeuse, une tireuse qui se déplace de spot en spot, réception-tir immédiat. 2 minutes puis on inverse.",
+      a:"Réception basse, ballon dans la « pochette » de tir, pas de temps mort entre la passe et le tir." },
+    { n:"Concours de lancers francs par équipes", t:10,
+      d:"2 équipes, chaque joueuse tire 2 lancers, on cumule. L'équipe perdante a un petit gage. Simule la pression du match.",
+      a:"Combiner avec la routine respiration : c'est le moment de l'appliquer." },
+    { n:"Tir après écran simulé", t:12,
+      d:"Plot = écran. Course, frotter l'écran, réception, tir. Variantes : tir direct, une feinte + un dribble.",
+      a:"U15 : bon pont entre la gestuelle pure et le tir en situation de jeu." },
+    { n:"Double-pas des deux mains", t:10,
+      d:"Colonnes à 45°, double-pas main droite côté droit, main gauche côté gauche. Puis avec une défenseure passive.",
+      a:"Le côté gauche doit être travaillé chaque semaine — c'est ce qui différencie les joueuses à ce niveau." }
+  ],
+
+  collectif: [
+    { n:"3 contre 3 demi-terrain", t:15,
+      d:"Règles à thème : minimum 3 passes avant de tirer, ou obligation de jouer une passe et va. Rotation rapide des équipes.",
+      a:"Le 3×3 est le meilleur format d'apprentissage : plus de ballons touchés, plus de décisions par joueuse." },
+    { n:"Passe et va / passe et suit", t:12,
+      d:"5 joueuses en mouvement continu sur demi-terrain, enchaînement passe et va vers le cercle. Puis version avec défense passive.",
+      a:"Le fondement du jeu collectif : on ne reste jamais immobile après sa passe." },
+    { n:"Montée de balle 2-0 / 3-0 → 3-2", t:15,
+      d:"Montées à vide pour fixer les couloirs (une au milieu, deux en aile), puis surnombre 3 contre 2 avec finition.",
+      a:"Consigne clé : la balle avance par la passe, pas par le dribble." },
+    { n:"5 contre 5 à thèmes", t:18,
+      d:"Match avec contraintes évolutives : défense tout terrain, ou panier valable seulement après un rebond offensif, ou interdiction de dribbler dans la zone avant.",
+      a:"Choisir UN thème par séance, celui travaillé plus tôt dans la séance." },
+    { n:"Jeu de transition 11", t:15,
+      d:"Vagues de 3 attaquantes contre 2 défenseures, les défenseures repartent en attaque avec une nouvelle joueuse. Jeu continu, très cardio.",
+      a:"Combine résistance à l'effort et prise de décision — parfait en fin de séance." },
+    { n:"Défense d'aide en 4 contre 4", t:12,
+      d:"Shell drill : 4 attaquantes fixes qui font tourner la balle, 4 défenseures qui ajustent position d'aide à chaque passe. Puis on libère le jeu.",
+      a:"U15 : la découverte des principes d'aide change complètement la qualité défensive d'équipe." }
+  ],
+
+  poste: [
+    { n:"Ateliers par poste — extérieures", t:15,
+      d:"Meneuses/arrières/ailières : dribble sous pression (2 ballons, tête haute), départs en dribble après feinte, lecture passe-tir-drive sur fermeture de la défenseure.",
+      a:"Faire verbaliser la lecture : « qu'est-ce que tu as vu ? pourquoi ce choix ? »" },
+    { n:"Ateliers par poste — intérieures", t:15,
+      d:"Postes bas : réception dos au cercle, pivots effacés et engagés, crochet, power move. Travail du rebond : écran retard, conquête à deux mains.",
+      a:"Même les équipes jeunes gagnent des matchs sur le rebond — à travailler chaque semaine." },
+    { n:"1 contre 1 avec contrainte", t:12,
+      d:"Départ ligne des 3 points, 4 dribbles maximum pour conclure. Version extérieure (face au cercle) et intérieure (dos au cercle, réception poste bas).",
+      a:"Limiter les dribbles force le jeu vers le cercle et les feintes." },
+    { n:"Circuit individuel 4 stations", t:16,
+      d:"4 stations de 4 minutes : ball-handling, finitions variées, tir en sortie de dribble, jeu au poste. Groupes par poste, rotation au signal.",
+      a:"Format efficace avec un grand effectif : tout le monde travaille en même temps." },
+    { n:"Jeu à deux : pick and roll initiation", t:14,
+      d:"Par deux, porteuse + poseuse d'écran : lecture des deux options (la porteuse attaque / l'écranteuse roule vers le cercle). D'abord sans défense, puis contre défense passive.",
+      a:"U15 : introduction simple, deux lectures seulement. Ne pas complexifier." }
+  ],
+
+  retour: [
+    { n:"Étirements dirigés + bilan", t:5,
+      d:"Étirements légers des principales chaînes (quadriceps, ischio-jambiers, mollets, épaules) pendant un bilan verbal collectif : qu'a-t-on appris aujourd'hui ?", },
+    { n:"Lancers francs au calme + rangement", t:5,
+      d:"2 lancers francs chacune dans le calme complet, en appliquant la routine respiration, pendant que le matériel se range." }
+  ]
+};
+
+/* =====================================================================
+   MODÈLES DE SEMAINE : répartition des thèmes selon le nb de séances
+   ===================================================================== */
+
+const MODELES = {
+  1: [ { titre:"Séance complète", themes:["pliometrie","tir","collectif"] } ],
+  2: [ { titre:"Physique + technique", themes:["pliometrie","course","tir"] },
+       { titre:"Technique + jeu", themes:["tir","poste","collectif"] } ],
+  3: [ { titre:"Physique + adresse", themes:["pliometrie","course","tir"] },
+       { titre:"Individuel par poste", themes:["poste","tir","respiration"] },
+       { titre:"Jeu collectif", themes:["course","collectif","collectif"] } ],
+  4: [ { titre:"Physique", themes:["pliometrie","course","respiration"] },
+       { titre:"Adresse et gestuelle", themes:["tir","tir","respiration"] },
+       { titre:"Individuel par poste", themes:["poste","poste","tir"] },
+       { titre:"Jeu collectif", themes:["collectif","collectif","course"] } ],
+  5: [ { titre:"Physique", themes:["pliometrie","course","respiration"] },
+       { titre:"Adresse et gestuelle", themes:["tir","tir","respiration"] },
+       { titre:"Individuel par poste", themes:["poste","poste","tir"] },
+       { titre:"Jeu collectif", themes:["collectif","collectif","course"] },
+       { titre:"Séance légère + jeu", themes:["respiration","tir","collectif"] } ]
+};
+
+const NOMS_THEMES = {
+  echauffement:"Échauffement", pliometrie:"Pliométrie", course:"Course et résistance",
+  respiration:"Respiration", tir:"Gestuelle de tir", collectif:"Jeu collectif",
+  poste:"Jeu individuel par poste", retour:"Retour au calme"
+};
+
+/* =====================================================================
+   ÉTAT + STOCKAGE
+   ===================================================================== */
+
+let etat = {
+  cat:"U15", nb:2, duree:90, effectif:"10-12",
+  semaine:null, seanceOuverte:0
+};
+
+async function sauver() {
+  const donnees = JSON.stringify(etat);
+  try { localStorage.setItem("coach-basket-etat", donnees); return; } catch(e) {}
+  try { if (window.storage) await window.storage.set("coach-basket-etat", donnees); } catch(e) {}
+}
+async function charger() {
+  try {
+    const v = localStorage.getItem("coach-basket-etat");
+    if (v) { etat = Object.assign(etat, JSON.parse(v)); return; }
+  } catch(e) {}
+  try {
+    if (window.storage) {
+      const r = await window.storage.get("coach-basket-etat");
+      if (r && r.value) etat = Object.assign(etat, JSON.parse(r.value));
+    }
+  } catch(e) { /* première ouverture : rien à charger */ }
+}
+
+/* =====================================================================
+   GÉNÉRATION
+   ===================================================================== */
+
+function tirer(liste, deja) {
+  const dispo = liste.filter(x => !deja.has(x.n));
+  const source = dispo.length ? dispo : liste;
+  const x = source[Math.floor(Math.random()*source.length)];
+  deja.add(x.n);
+  return x;
+}
+
+function nivPlioOk(ex, profil) {
+  if (!ex.plio) return true;
+  const ordre = ["ludique","faible","moderee","complete"];
+  return ordre.indexOf(ex.plio) <= ordre.indexOf(profil.plio);
+}
+
+function genererSemaine(regen) {
+  const profil = PROFILS_AGE[etat.cat];
+  const modele = MODELES[Math.min(etat.nb,5)];
+  const deja = new Set();
+  const dispoTravail = etat.duree - 15; // échauffement 10 + retour 5
+
+  etat.semaine = modele.map(m => {
+    const blocs = [];
+    blocs.push({ theme:"echauffement", exos:[tirer(BANQUE.echauffement, deja)] });
+
+    // répartir le temps de travail entre les thèmes du modèle
+    const parTheme = Math.floor(dispoTravail / m.themes.length);
+    m.themes.forEach(th => {
+      let liste = BANQUE[th];
+      if (th === "pliometrie") liste = liste.filter(e => nivPlioOk(e, profil));
+      if (th === "course") liste = liste.map(e => ({...e, t: Math.min(e.t, profil.coursMax)}));
+      const exos = []; let temps = 0;
+      let garde = 0;
+      while (temps < parTheme - 4 && garde < 6) {
+        const e = tirer(liste, deja);
+        if (temps + e.t > parTheme + 5) { garde++; continue; }
+        exos.push(e); temps += e.t; garde++;
+      }
+      if (!exos.length) exos.push(tirer(liste, new Set()));
+      blocs.push({ theme:th, exos });
+    });
+
+    blocs.push({ theme:"retour", exos:[BANQUE.retour[Math.floor(Math.random()*BANQUE.retour.length)]] });
+    return { titre:m.titre, blocs };
+  });
+
+  etat.seanceOuverte = 0;
+  sauver();
+  rendreSemaine();
+  montrer("semaine");
+}
+
+/* =====================================================================
+   RENDU
+   ===================================================================== */
+
+function montrer(id) {
+  document.querySelectorAll(".ecran").forEach(e => e.classList.remove("actif"));
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("actif"));
+  document.getElementById("ecran-"+id).classList.add("actif");
+  document.getElementById("nav-"+id).classList.add("actif");
+  if (id==="seance") rendreSeance();
+  window.scrollTo(0,0);
+}
+
+function rendreSemaine() {
+  const c = document.getElementById("contenu-semaine");
+  document.getElementById("entete-sous").textContent =
+    etat.cat + " · " + etat.nb + " séance" + (etat.nb>1?"s":"") + "/semaine · " + etat.duree + " min";
+
+  if (!etat.semaine) {
+    c.innerHTML = `<div class="vide"><div class="ball">🏀</div>
+      Aucune semaine générée pour l'instant.<br>
+      Va dans <b>Réglages</b> pour choisir ta catégorie et générer ton premier plan.</div>`;
+    return;
+  }
+  const profil = PROFILS_AGE[etat.cat];
+  let h = `<div class="avert"><b>Repère ${etat.cat} :</b> ${profil.note}</div>`;
+  etat.semaine.forEach((s,i) => {
+    const themes = s.blocs.slice(1,-1).map(b => NOMS_THEMES[b.theme]);
+    h += `<div class="jour-carte" onclick="ouvrirSeance(${i})">
+      <div class="quand">Séance ${i+1}</div>
+      <h3>${s.titre}</h3>
+      <div class="themes">${[...new Set(themes)].join(" · ")}</div>
+    </div>`;
+  });
+  c.innerHTML = h;
+}
+
+function ouvrirSeance(i) {
+  etat.seanceOuverte = i;
+  sauver();
+  montrer("seance");
+}
+
+function rendreSeance() {
+  const c = document.getElementById("contenu-seance");
+  if (!etat.semaine) {
+    c.innerHTML = `<div class="vide"><div class="ball">🏀</div>Génère d'abord une semaine dans les réglages.</div>`;
+    return;
+  }
+  const s = etat.semaine[etat.seanceOuverte];
+  const total = s.blocs.reduce((acc,b)=>acc+b.exos.reduce((a,e)=>a+e.t,0),0);
+  let h = `<div class="seance-tete">
+    <div class="quand">Séance ${etat.seanceOuverte+1} sur ${etat.semaine.length}</div>
+    <h2>${s.titre}</h2>
+    <div class="meta">${etat.cat} · environ ${total} minutes · effectif ${etat.effectif}</div>
+  </div>`;
+  s.blocs.forEach(b => {
+    const t = b.exos.reduce((a,e)=>a+e.t,0);
+    h += `<div class="bloc"><div class="bloc-tete"><h3>${NOMS_THEMES[b.theme]}</h3><div class="duree">${t} min</div></div>`;
+    b.exos.forEach(e => {
+      h += `<div class="exo"><h4>${e.n}<span>${e.t} min</span></h4><p>${e.d}</p>`;
+      if (e.a) h += `<div class="adapt"><b>Coach :</b> ${e.a}</div>`;
+      h += `</div>`;
+    });
+    h += `</div>`;
+  });
+  if (etat.semaine.length > 1) {
+    h += `<button class="btn-second" onclick="ouvrirSeance(${(etat.seanceOuverte+1)%etat.semaine.length})">Séance suivante</button>`;
+  }
+  c.innerHTML = h;
+}
+
+/* ---------- réglages ---------- */
+function pilules(id, valeurs, cle, format) {
+  const c = document.getElementById(id);
+  c.innerHTML = "";
+  valeurs.forEach(v => {
+    const b = document.createElement("button");
+    b.textContent = format ? format(v) : v;
+    if (etat[cle] === v) b.classList.add("sel");
+    b.onclick = () => { etat[cle] = v; sauver(); rendreReglages(); rendreSemaine(); };
+    c.appendChild(b);
+  });
+}
+function rendreReglages() {
+  pilules("pil-cat", CATEGORIES, "cat");
+  pilules("pil-nb", [1,2,3,4,5], "nb");
+  pilules("pil-duree", [60,75,90,120], "duree", v => v+" min");
+  pilules("pil-effectif", ["6-8","8-10","10-12","12+"], "effectif");
+  document.getElementById("note-cat").textContent = PROFILS_AGE[etat.cat].note;
+}
+
+/* ---------- démarrage ---------- */
+(async function(){
+  await charger();
+  rendreReglages();
+  rendreSemaine();
+  if (etat.semaine) montrer("semaine"); else montrer("reglages");
+})();
+</script>
+</body>
+</html>
