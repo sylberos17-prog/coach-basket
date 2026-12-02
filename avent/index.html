@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier de l'Avent U15</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un coach qui parle à ses joueuses, direct et chaleureux
+   IDEA: le calendrier est une salle la nuit, chaque case une latte de parquet à ouvrir
+   PICTURE: la grille de 24 portes en parquet sur fond de terrain en filigrane
+   COLOUR and TYPE: bleu nuit du gabarit Jour de match, bois clair, orange ballon ; Anton + Barlow Condensed
+   LAYOUT: titre court, progression, grille ; fiche d'exercice en panneau par-dessus */
+:root{color-scheme:dark;--bg:#0b1630;--bg2:#13244a;--ink:#f3f5fa;--mute:#b7c1d8;--line:rgba(255,255,255,.09);--wood:#d9a56a;--wood2:#c48a4c;--woodink:#3a210b;--or:#ff7a1a;--or2:#ffb070;--ok:#5fd39a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%) fixed;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.court{position:fixed;inset:0;pointer-events:none;opacity:.5}
+.court svg{width:100%;height:100%}
+main{position:relative;max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 56px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:22px}
+.badge{display:inline-block;font:700 15px/1 'Barlow Condensed',sans-serif;background:var(--or);color:#1a0d02;padding:7px 12px;border-radius:6px;margin-bottom:12px}
+h1{font:400 clamp(34px,6vw,52px)/1.05 Anton,Impact,sans-serif;margin:0;text-wrap:balance;letter-spacing:.01em}
+.lead{color:var(--mute);margin:10px 0 0;max-width:60ch}
+.prog{min-width:220px;flex:0 1 300px}
+.prog b{font:400 32px/1 Anton,sans-serif;color:var(--or2)}
+.prog span{font:600 16px 'Barlow Condensed',sans-serif;color:var(--mute);margin-left:6px}
+.bar{height:10px;background:rgba(255,255,255,.1);border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--or),var(--or2));border-radius:99px;transition:width .4s}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;perspective:900px}
+@media(max-width:820px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.grid{gap:9px}}
+.door{position:relative;aspect-ratio:1/1.08;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;border-radius:10px}
+.door:focus-visible{outline:3px solid var(--or2);outline-offset:3px}
+.face,.back{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.face{background:repeating-linear-gradient(90deg,var(--wood) 0 24%,var(--wood2) 24% 25%,#dfae78 25% 49%,var(--wood2) 49% 50%,var(--wood) 50% 74%,var(--wood2) 74% 75%,#d29a5c 75% 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 0 rgba(0,0,0,.18),0 8px 18px rgba(0,0,0,.35);display:grid;place-items:center;transform-origin:left center}
+.face em{font:400 clamp(30px,6vw,50px)/1 Anton,sans-serif;font-style:normal;color:var(--woodink);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.face .lock{position:absolute;right:8px;bottom:8px;width:18px;height:18px;opacity:.55}
+.door.today .face{box-shadow:0 0 0 3px var(--or),0 0 26px rgba(255,122,26,.55),inset 0 -6px 0 rgba(0,0,0,.18)}
+.door.locked{cursor:not-allowed}
+.door.locked .face{filter:saturate(.55) brightness(.72)}
+.back{background:#0f1d3d;border:1px solid var(--line);transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:space-between;padding:10px;text-align:left}
+.back .n{font:400 22px/1 Anton,sans-serif;color:var(--or2)}
+.back .t{font:600 15px/1.15 'Barlow Condensed',sans-serif}
+.back .ok{position:absolute;top:9px;right:9px;width:22px;height:22px;border-radius:50%;background:var(--ok);display:none;place-items:center}
+.door.done .back .ok{display:grid}
+.door.open .face{transform:rotateY(-110deg)}
+.door.open .back{transform:rotateY(0)}
+@media(max-width:520px){.back .t{font-size:13px}.back{padding:7px}}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center;margin-top:22px;color:var(--mute);font-size:14px}
+.tools p{margin:0;max-width:62ch}
+.link{background:none;border:1px solid var(--line);color:var(--ink);font:600 15px 'Barlow Condensed',sans-serif;padding:0 14px;min-height:44px;border-radius:8px;cursor:pointer}
+.link:focus-visible,.btn:focus-visible,.x:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(620px,94vw);width:100%}
+dialog::backdrop{background:rgba(4,9,22,.72);backdrop-filter:blur(3px)}
+.card{background:linear-gradient(180deg,#16285a,#0e1b3b);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.top{display:flex;gap:16px;align-items:center;padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.big{font:400 52px/1 Anton,sans-serif;color:var(--or)}
+.cat{display:inline-block;font:700 13px/1 'Barlow Condensed',sans-serif;padding:5px 9px;border-radius:5px;margin-bottom:6px;color:#0b1630}
+.top h2{font:400 clamp(24px,4vw,30px)/1.1 Anton,sans-serif;margin:0;letter-spacing:.01em}
+.x{margin-left:auto;align-self:flex-start;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:24px;cursor:pointer;flex:none}
+.body{padding:18px 22px 22px;max-height:62vh;overflow:auto}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 16px 'Barlow Condensed',sans-serif;color:var(--mute);margin-bottom:14px}
+.meta b{color:var(--ink)}
+ol{margin:0 0 16px;padding-left:1.3em}
+ol li{margin-bottom:7px}
+ol li::marker{font-weight:700;color:var(--or2)}
+.box{border-radius:10px;padding:12px 14px;margin-top:10px;font-size:15px}
+.bonus{background:rgba(255,122,26,.12);border:1px solid rgba(255,122,26,.35)}
+.coach{background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.box strong{display:block;font:700 15px 'Barlow Condensed',sans-serif;color:var(--or2);margin-bottom:2px}
+.coach strong{color:var(--ink)}
+.foot{padding:0 22px 22px}
+.btn{width:100%;min-height:50px;border:0;border-radius:10px;background:var(--or);color:#1a0d02;font:700 19px 'Barlow Condensed',sans-serif;cursor:pointer}
+.btn.is{background:var(--ok)}
+.sign{font:600 17px 'Barlow Condensed',sans-serif;margin:14px 0 0;color:var(--or2)}
+@media(prefers-reduced-motion:reduce){.face,.back,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="court" aria-hidden="true">
+<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="3">
+<rect x="40" y="40" width="920" height="520"/><line x1="500" y1="40" x2="500" y2="560"/><circle cx="500" cy="300" r="70"/>
+<rect x="40" y="215" width="180" height="170"/><circle cx="220" cy="300" r="60"/><path d="M40 85 H120 A 260 260 0 0 1 120 515 H40"/>
+<rect x="780" y="215" width="180" height="170"/><circle cx="780" cy="300" r="60"/><path d="M960 85 H880 A 260 260 0 0 0 880 515 H960"/>
+</svg>
+</div>
+<main>
+<header>
+<div>
+<span class="badge">U15 filles · Saintes Basket</span>
+<h1>Le calendrier de l'Avent du basket</h1>
+<p class="lead">Un exercice par jour, de 5 à 15 minutes, à faire à la maison jusqu'à Noël. Ouvre la case du jour, fais l'exercice, coche-le.</p>
+</div>
+<div class="prog" aria-live="polite">
+<b id="cnt">0</b><span>/ 24 défis faits</span>
+<div class="bar"><i id="bar"></i></div>
+</div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<div class="tools">
+<p>Avant chaque exercice : 3 minutes d'échauffement (petites foulées sur place, cercles de bras, chevilles). Dribble dedans seulement si ça ne gêne personne, sinon dehors ou sur un tapis épais.</p>
+<button class="link" id="coachMode" aria-pressed="false">Mode coach : tout ouvrir</button>
+</div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+<div class="card">
+<div class="top">
+<div class="big" id="dNum"></div>
+<div><span class="cat" id="dCat"></span><h2 id="dTitle"></h2></div>
+<button class="x" id="dClose" aria-label="Fermer">×</button>
+</div>
+<div class="body" id="dBody"></div>
+<div class="foot"><button class="btn" id="dDone"></button></div>
+</div>
+</dialog>
+
+<script>
+{
+const CAT={Dribble:'#ffb070',Tir:'#7fc8ff',Physique:'#ff8f8f',Défense:'#c3a6ff',Mental:'#8fe3c0',Récup:'#e8e18a',Passes:'#7fc8ff',Technique:'#ffb070',Jeu:'#8fe3c0',Défi:'#ff7a1a'};
+const D=[
+{t:'Main faible',c:'Dribble',d:'10 min',m:'Un ballon',s:['Dribble bas, à hauteur de genou, avec ta main faible : 3 × 30 s.','Dribble haut, à hauteur de hanche, même main : 3 × 30 s.','Dribble en V devant toi, d\'un côté à l\'autre, toujours la même main : 3 × 30 s.','30 s de repos entre chaque série.'],b:'Refais la dernière série sans regarder le ballon.',k:'Le ballon frappe le sol fort. Un dribble mou, c\'est un ballon volé.'},
+{t:'Gainage',c:'Physique',d:'8 min',m:'Un tapis ou une serviette',s:['Planche sur les avant-bras : 3 × 30 s.','Planche sur le côté : 2 × 20 s de chaque côté.','30 s de repos entre chaque série.'],b:'Pendant la dernière planche, décolle un bras 5 s, puis l\'autre.',k:'Corps aligné, ventre serré, et tu respires. Si le dos se creuse, la série est finie.'},
+{t:'Tirs au plafond',c:'Tir',d:'10 min',m:'Un ballon',s:['Allonge-toi sur le dos, ballon dans ta main de tir, coude sous le ballon.','Tire vers le plafond à environ 1 m. À la fin du geste, le poignet est cassé et les doigts pointent vers le sol.','Le ballon doit retomber droit dans ta main sans que tu bouges le bras.','3 séries de 20 tirs.'],b:'10 tirs de plus, les yeux fermés.',k:'Si le ballon part de côté, c\'est le coude qui sort. Corrige ça avant de penser à la force.'},
+{t:'Échelle maison',c:'Physique',d:'10 min',m:'Du scotch ou des chaussettes',s:['Trace au sol une échelle de 8 cases d\'environ 40 cm.','Un pied dans chaque case, le plus vite possible : 4 passages.','Deux pieds dans chaque case : 4 passages.','De côté, deux appuis par case : 4 passages dans chaque sens.','Retour en marchant entre chaque passage.'],b:'Chronomètre ton passage « un pied par case » et note ton temps.',k:'Sur l\'avant du pied, les bras travaillent. Vite et propre, pas vite et n\'importe comment.'},
+{t:'Chevilles et hanches',c:'Récup',d:'10 min',m:'Rien',s:['Cercles de chevilles : 10 dans chaque sens, chaque pied.','Face à un mur, pied à 10 cm : avance le genou jusqu\'à toucher le mur sans décoller le talon, 10 fois par jambe.','Fente basse, genou arrière au sol : 30 s de chaque côté.','Assise en papillon, plantes de pieds collées : 30 s.','Montées sur la pointe des pieds, lentes : 2 × 15.'],b:'Les montées sur pointes sur une seule jambe.',k:'Des chevilles mobiles, c\'est moins d\'entorses. C\'est pas le plus fun, c\'est un des plus utiles.'},
+{t:'Ballon et balle de tennis',c:'Dribble',d:'8 min',m:'Un ballon et une balle de tennis',s:['Dribble de la main droite.','En même temps, lance la balle de tennis de la main gauche et rattrape-la.','3 × 30 s, puis on inverse les mains : 3 × 30 s.'],b:'Lance la balle de tennis contre un mur au lieu de la lancer en l\'air.',k:'Tes yeux suivent la balle de tennis, pas le ballon. C\'est tout l\'intérêt.'},
+{t:'Respiration carrée',c:'Mental',d:'5 min',m:'Rien',s:['Assise, dos droit, les mains sur les cuisses.','Inspire 4 s, bloque 4 s, expire 4 s, bloque 4 s. Ça fait un cycle.','Enchaîne 6 cycles.','Ensuite, les yeux fermés, imagine un lancer franc à la dernière seconde, score serré. Tu vois le cercle, tu entends la salle, tu respires, tu marques.'],b:'Refais 3 cycles juste avant de dormir ce soir.',k:'C\'est l\'outil à sortir quand l\'arbitre siffle contre toi ou quand la salle est chaude.'},
+{t:'Sauts amortis',c:'Physique',d:'10 min',m:'Un sol qui ne glisse pas',s:['Pieds joints au-dessus d\'une ligne, sauts avant-arrière rapides : 3 × 20 s.','Même chose de gauche à droite : 3 × 20 s.','Squats sautés, réception silencieuse : 3 × 6.','40 s de repos entre chaque série.'],b:'Tiens 2 s en bas du squat après chaque réception.',k:'On veut zéro bruit à la réception. Genoux dans l\'axe des pieds, jamais vers l\'intérieur.'},
+{t:'Ta routine de lancer franc',c:'Tir',d:'10 min',m:'Un ballon, un papier',s:['Écris ta routine en 3 ou 4 gestes : nombre de dribbles, respiration, regard sur le cercle.','Répète-la 20 fois en mimant le tir, ou au panier si tu en as un.','Elle doit être identique à chaque fois.'],b:'Fais-la pendant que ta famille fait le plus de bruit possible.',k:'Une routine, c\'est ce qui reste quand tu stresses. Courte, et toujours la même.'},
+{t:'Pas glissés',c:'Défense',d:'10 min',m:'Deux repères (chaussures, bouteilles)',s:['Pose deux repères à 3 m l\'un de l\'autre.','Position défensive : pieds plus larges que les épaules, fesses basses, mains actives.','Glisse d\'un repère à l\'autre : 4 × 20 s.','Puis 4 × 20 s en changeant de sens dès que quelqu\'un claque des mains.'],b:'Garde un livre posé sur la tête pendant une série.',k:'Les pieds ne se croisent jamais et la tête ne monte pas. Si tu te redresses, tu es battue.'},
+{t:'Changements de main',c:'Dribble',d:'10 min',m:'Un ballon',s:['Sur place, changement croisé devant toi : 3 × 10.','Entre les jambes : 3 × 10.','Dans le dos : 3 × 10.','Enchaîne les trois sans t\'arrêter : 2 × 30 s.'],b:'Les trois enchaînés, en reculant puis en avançant de 3 pas.',k:'Lentement et propre d\'abord. La vitesse vient après, pas l\'inverse.'},
+{t:'Gainage dynamique',c:'Physique',d:'10 min',m:'Un tapis',s:['Dead bug : sur le dos, tends bras et jambe opposés, bas du dos collé au sol : 3 × 10.','Superman : sur le ventre, décolle bras et jambes, tiens 2 s : 3 × 10.','Pont fessier : sur le dos, pieds au sol, monte le bassin : 3 × 12.'],b:'Pont fessier sur une seule jambe, 6 de chaque côté.',k:'Le gainage, c\'est ce qui te fait tenir le contact sous le panier.'},
+{t:'Défi 30 secondes',c:'Dribble',d:'5 min',m:'Un ballon, un chrono',s:['Compte tes dribbles en 30 s de la main droite.','Même chose main gauche.','3 essais par main, garde le meilleur.','Note tes deux scores : on refait le test le 24.'],b:'Recommence en dribblant à hauteur de genou maximum.',k:'Si l\'écart entre tes deux mains est grand, tu sais quoi travailler pendant les vacances.'},
+{t:'Les yeux levés',c:'Dribble',d:'8 min',m:'Un ballon, quelqu\'un de la maison',s:['Dribble sur place.','Toutes les 3 s, la personne en face montre un nombre de doigts. Tu l\'annonces à voix haute.','4 × 30 s, en changeant de main à chaque série.','Seule ? Lis à voix haute des mots sur une affiche ou une boîte posée loin de toi.'],b:'Ajoute un changement de main à chaque nombre annoncé.',k:'En match, tes yeux sont pour tes coéquipières, pas pour le ballon.'},
+{t:'Fentes et équilibre',c:'Physique',d:'10 min',m:'Rien',s:['Fentes avant : 3 × 8 par jambe.','Équilibre sur une jambe : 3 × 30 s de chaque côté.','Même chose les yeux fermés : 2 × 15 s.'],b:'En équilibre, passe-toi le ballon autour de la taille.',k:'L\'équilibre sur une jambe, c\'est la meilleure protection pour tes chevilles.'},
+{t:'Passes contre le mur',c:'Passes',d:'10 min',m:'Un ballon, un mur dehors',s:['Place-toi à 3 m du mur.','Passe à deux mains poitrine : 3 × 20.','Passe à terre, un rebond avant le mur : 3 × 15.','Passe à une main : 2 × 10 à droite, 2 × 10 à gauche.'],b:'Recule à 4 m pour la dernière série.',k:'Pouces vers le bas à la fin de la passe. Une passe, ça claque.'},
+{t:'Cible au mur',c:'Tir',d:'10 min',m:'Un ballon, du scotch',s:['Colle une croix en scotch en hauteur sur un mur dehors.','À 2 m, tir à une seule main : 3 × 10. Vise la croix.','Puis 20 tirs avec ta main d\'appui posée sur le côté.','Tu as un panier ? 5 tirs à 5 endroits près du cercle.'],b:'Compte combien touchent la croix sur les 20 derniers.',k:'Même geste, même trajectoire, à chaque fois. On construit le tir, pas le score.'},
+{t:'Tes objectifs',c:'Mental',d:'10 min',m:'Un papier, un stylo',s:['Écris tes 3 points forts sur le terrain.','Écris 1 chose que tu veux améliorer d\'ici la fin de saison.','Écris 1 phrase courte à te dire quand ça devient dur. Par exemple : « Prochaine action. »','Range le papier dans ton sac de basket.'],b:'Montre-le à quelqu\'un de ta famille et explique-le.',k:'On vise la D1 ou le titre en D2. Chacune a sa pièce à apporter.'},
+{t:'Circuit maison',c:'Physique',d:'15 min',m:'Un tapis',s:['Échauffe-toi 3 min.','40 s d\'effort, 20 s de récup : squats, pompes (genoux au sol autorisés), planche, montées de genoux, pas glissés.','3 tours, 1 min de repos entre chaque tour.'],b:'Au 3e tour, pompes sans les genoux.',k:'C\'est la séance la plus dure du calendrier. Fin de trimestre, tu as le niveau.'},
+{t:'Pivots',c:'Technique',d:'8 min',m:'Un ballon',s:['Ballon protégé sous le menton, coudes sortis.','Pivot avant : 3 × 10 sur le pied droit, 3 × 10 sur le gauche.','Pivot arrière : pareil.','Jab step (feinte de pas) puis tir mimé : 2 × 10.'],b:'Quelqu\'un essaie de toucher le ballon pendant que tu pivotes.',k:'Ton pied de pivot reste collé au sol. Sinon c\'est marcher, et l\'arbitre ne te ratera pas.'},
+{t:'Le coach a dit',c:'Jeu',d:'10 min',m:'Un ballon, la famille',s:['Tu dribbles. Quelqu\'un donne des ordres : « Le coach a dit main gauche », « Le coach a dit entre les jambes », « Le coach a dit assise »…','Si l\'ordre ne commence pas par « Le coach a dit », tu ne changes rien.','Tu te trompes ou tu perds le ballon : 5 squats.'],b:'Inverse les rôles et fais tourner ta famille en bourrique.',k:'Concentration et réaction. Et un peu de rigolade, c\'est les vacances.'},
+{t:'Récup longue',c:'Récup',d:'12 min',m:'Un tapis',s:['Arrière des cuisses, jambe tendue : 30 s par jambe.','Avant des cuisses, debout, talon vers la fesse : 30 s par jambe.','Fessiers, sur le dos, genou ramené vers l\'épaule opposée : 30 s par côté.','Mollets contre un mur : 30 s par jambe.','Posture de l\'enfant, front au sol, bras devant : 1 min.','Respiration lente, allongée : 2 min.'],b:'Fais-la ce soir avant de dormir.',k:'Les étirements ne se forcent pas. Tu dois sentir, pas avoir mal.'},
+{t:'Œil de coach',c:'Mental',d:'15 min',m:'Un écran',s:['Regarde 15 min d\'un match féminin : Ligue féminine, équipe de France, EuroLeague.','Choisis une joueuse à ton poste.','Note 3 choses qu\'elle fait sans le ballon.'],b:'Raconte-les à la reprise, on en parlera à l\'entraînement.',k:'Une joueuse passe presque tout le match sans le ballon. Regarde ce que les meilleures en font.'},
+{t:'Le grand test de Noël',c:'Défi',d:'15 min',m:'Un ballon, un chrono, tes scores du 13',s:['Échauffe-toi 3 min.','Refais le défi 30 secondes : main droite, puis main gauche.','Planche sur les avant-bras, le plus longtemps possible. Tu arrêtes dès que le dos se creuse.','20 tirs au plafond : combien retombent droit dans ta main ?','Compare avec tes scores du 13.'],b:'Envoie tes progrès aux coachs.',k:'24 jours de suite, c\'est exactement ce qu\'on attend de vous en salle. Joyeux Noël les filles, on se retrouve à la reprise.',sign:true}
+];
+const ORDER=[7,18,3,12,22,1,15,9,20,5,24,11,2,16,8,21,13,4,19,10,23,6,14,17];
+const KEY='avent-u15-2026';
+let st={open:[],done:[],coach:false};
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const now=new Date();
+const today=(now.getFullYear()===2026&&now.getMonth()===11)?now.getDate():(now>new Date(2026,11,31)?25:0);
+const unlocked=n=>st.coach||n<=today;
+const lockSvg='<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="#3a210b" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const okSvg='<span class="ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0b1630" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg></span>';
+const grid=document.getElementById('grid');
+const render=()=>{
+grid.innerHTML=ORDER.map(n=>{const x=D[n-1],o=st.open.includes(n),u=unlocked(n);
+const cls=['door',o?'open':'',u?'':'locked',st.done.includes(n)?'done':'',n===today?'today':''].join(' ');
+const lab=u?(o?`Jour ${n} : ${x.t}`:`Ouvrir la case du ${n} décembre`):`Case du ${n} décembre, pas encore ouverte`;
+return `<button class="${cls}" data-n="${n}" aria-label="${lab}"><span class="face"><em>${n}</em>${u?'':lockSvg}</span><span class="back">${okSvg}<span class="n">${n}</span><span class="t">${x.t}</span></span></button>`}).join('');
+document.getElementById('cnt').textContent=st.done.length;
+document.getElementById('bar').style.width=(st.done.length/24*100)+'%';
+const cm=document.getElementById('coachMode');cm.setAttribute('aria-pressed',st.coach);cm.textContent=st.coach?'Mode coach : remettre les dates':'Mode coach : tout ouvrir';
+};
+const dlg=document.getElementById('dlg');let cur=0,lastBtn=null;
+const fill=n=>{const x=D[n-1];cur=n;
+document.getElementById('dNum').textContent=n;
+const c=document.getElementById('dCat');c.textContent=x.c;c.style.background=CAT[x.c];
+document.getElementById('dTitle').textContent=x.t;
+document.getElementById('dBody').innerHTML=`<div class="meta"><span>Durée <b>${x.d}</b></span><span>Matériel <b>${x.m}</b></span></div><ol>${x.s.map(s=>`<li>${s}</li>`).join('')}</ol><div class="box bonus"><strong>Bonus</strong>${x.b}</div><div class="box coach"><strong>Le mot des coachs</strong>${x.k}</div>${x.sign?'<p class="sign">Greg et Anne-Laure</p>':''}`;
+const d=st.done.includes(n),b=document.getElementById('dDone');b.textContent=d?'Fait ✓ (toucher pour annuler)':'C\'est fait !';b.classList.toggle('is',d);
+};
+grid.addEventListener('click',e=>{const b=e.target.closest('.door');if(!b)return;const n=+b.dataset.n;
+if(!unlocked(n)){b.animate?.([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:260});return}
+lastBtn=n;
+if(!st.open.includes(n)){st.open.push(n);save();render();setTimeout(()=>{fill(n);dlg.showModal()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:450)}
+else{fill(n);dlg.showModal()}});
+document.getElementById('dDone').addEventListener('click',()=>{const i=st.done.indexOf(cur);if(i<0)st.done.push(cur);else st.done.splice(i,1);save();render();fill(cur)});
+document.getElementById('dClose').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{grid.querySelector(`[data-n="${lastBtn}"]`)?.focus()});
+document.getElementById('coachMode').addEventListener('click',()=>{st.coach=!st.coach;save();render()});
+render();
+}
+</script>
+</body>
+</html>
